@@ -12,12 +12,17 @@ export const settings = {
   TIMEOUT: parseInt(process.env.TIMEOUT || "30000", 10),
   DEBUG_MSG: (process.env.DEBUG_MSG || "false").toLowerCase() === "true",
 
-  getBrowserOptions() {
-    const args = ["--disable-extensions"];
-    // Sandbox-related flags are only needed (and only safe to disable) in
-    // containerized CI environments.
-    if (process.env.CI) {
-      args.push("--no-sandbox", "--disable-dev-shm-usage");
+  getBrowserOptions(browser?: "chromium" | "firefox" | "webkit") {
+    // These are Chromium switches. WebKit's launcher rejects an option it does not know
+    // ("Cannot parse arguments: Unknown option --disable-extensions") and exits, so the other browsers get none.
+    const args: string[] = [];
+    if ((browser ?? this.BROWSER) === "chromium") {
+      args.push("--disable-extensions");
+      // Sandbox-related flags are only needed (and only safe to disable) in
+      // containerized CI environments.
+      if (process.env.CI) {
+        args.push("--no-sandbox", "--disable-dev-shm-usage");
+      }
     }
     return {
       headless: this.HEADLESS,
